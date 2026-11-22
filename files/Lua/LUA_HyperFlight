@@ -7,6 +7,7 @@ local TB = PH.tables
 local FC = TB.FlyingChars
 local SF = TB.StatesFlying
 local playerValid = FN.playerValid
+local P_MobjFlip = FN.mobjFlip
 local superCheck = FN.superCheck
 local skin = FN.skin
 HK.addHook('PlayerThink', function(p)
@@ -18,8 +19,8 @@ HK.addHook('PlayerThink', function(p)
     -- Only Hyper people can fly
     if superCheck(p) ~= 2 then
         -- Take your old ability back, normie, we're done here
-        if p.eggoldability ~= nil then
-            p.charability = p.eggoldability
+        if p.eggoldability then
+            p.charability = p.eggoldability or skins[skin(p)].charability
             p.eggoldability = nil
         end
         -- Non-hyper people can't be flying
@@ -43,10 +44,16 @@ HK.addHook('PlayerThink', function(p)
     p.eggoldability = $ or CA_NONE -- Storage for non-super jump ability
 
     -- If you still have a jump ability, take it away and remember what it was
-    if p.eggsuperflying == true then
-        p.charability = CA_NONE
+    if p.eggsuperflying then
+        if p.charability ~= CA_NONE then
+			p.eggoldability = p.charability
+			p.charability = CA_NONE
+		end
 	else
-		p.charability = p.eggoldability
+		if p.charability == CA_NONE and p.eggoldability then
+			p.charability = p.eggoldability
+			p.eggoldability = CA_NONE
+		end
     end
 
     -- You stop flying when you touch the ground
@@ -54,7 +61,7 @@ HK.addHook('PlayerThink', function(p)
         p.eggsuperflying = false
     else
     -- Prevent rolling when holding spin and touching ground while flying.
-        if p.eggsuperflying == true then
+        if p.eggsuperflying then
 			p.pflags = $|PF_THOKKED
 		end
     end
@@ -96,16 +103,16 @@ HK.addHook('PlayerThink', function(p)
     -- If you're holding jump and not spin, accelerate up
     if (p.cmd.buttons & BT_JUMP) and not (p.cmd.buttons & BT_SPIN) and not p.eggflystart
     or (p.cmd.buttons & BT_JUMP) and not (p.cmd.buttons & BT_SPIN) then
-        if not ((p.cmd.buttons & BT_CUSTOM1) and (p.eggc1helper == false)) then
-			P_SetObjectMomZ(p.mo, 1*FRACUNIT, true) -- Accelerate up
+    if not ((p.cmd.buttons & BT_CUSTOM1) and (p.eggc1helper == false)) then
+            p.mo.momz = $+(FRACUNIT*P_MobjFlip(p.mo))
 		end
     end
 
     -- If you're holding spin and not jump, accelerate down
     if (p.cmd.buttons & BT_SPIN) and not (p.cmd.buttons & BT_JUMP) then
 		if not ((p.cmd.buttons & BT_CUSTOM1) and (p.eggc1helper == false)) then
-			if p.eggflystart == false then
-				P_SetObjectMomZ(p.mo, -1*FRACUNIT, true)
+			if not p.eggflystart then
+                p.mo.momz = $-(FRACUNIT*P_MobjFlip(p.mo))
 			end
 		end
     end
