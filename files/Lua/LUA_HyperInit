@@ -30,6 +30,8 @@ FN.superCheck = function(p)
     end
     return 0
 end
+---@param p table
+---@return string
 FN.skin = function(p)
     return skins[p.skin].name
 end
@@ -91,6 +93,12 @@ TB.FlyingChars = {
 TB.OnlyChecking = {
     xsonic = true,
     adventuresonic = true
+}
+
+TB.CustomMusic = {
+    metalsonic = "_GSSZB",
+    basesamus = "SAMUSH",
+    samus = "SAMUSH"
 }
 
 TB.NoMusic = {

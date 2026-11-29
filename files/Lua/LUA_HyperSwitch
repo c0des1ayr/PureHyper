@@ -129,6 +129,7 @@ CHA.samus = function(p)
 	p.hyper.samuscryflashhyper = true
 	if p.sam_hyperbeam and p.sam_hyperbeamammo < 99 then p.sam_hyperbeamammo = 99 end
 	local SAM = MetroidVanguard
+	if not p.samspbs or p.sam_screwattacking or p.sammorphed then return end
 	if (p.cmd.buttons & BT_CUSTOM1) and not p.c1c2disable
 	or p.autospeedbooster then
 		if not p.samspbschargefull and (p.cmd.sidemove or p.cmd.forwardmove) and (
@@ -163,7 +164,7 @@ CHA.samus = function(p)
 				ghs.destscale = 45<<16
 			end
 
-			local ghs = P_SpawnMobjFromMobj(s,
+			ghs = P_SpawnMobjFromMobj(s,
 			FixedMul(120<<16, cos(s.angle)),
 			FixedMul(120<<16, sin(s.angle)),
 			-5*s.scale, MT_THOK)

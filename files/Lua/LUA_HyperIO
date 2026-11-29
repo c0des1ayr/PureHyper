@@ -2,11 +2,16 @@ local initialized
 
 local FLASH = "client/PureHyper/hyperflash.dat"
 local MUSIC = "client/PureHyper/hypermusic.dat"
+local CMUSIC = "client/PureHyper/hypercmusic.dat"
 
 local HK = PureHyper.hooklib
 local FN = PureHyper.functions
+local TB = PureHyper.tables
+local CM = TB.CustomMusic
 local CPrint = FN.CPrint
+local strcmp = FN.strcmp
 local valid = FN.valid
+local skin = FN.skin
 
 HK.addHook("ThinkFrame", function()
 	if valid(consoleplayer)
@@ -25,9 +30,9 @@ HK.addHook("ThinkFrame", function()
 		else
 			COM_BufInsertText(consoleplayer, "hyper_flash on")
 		end
-		local file2 = io.openlocal(MUSIC)
-		if file2 then
-			local num = file2:read("*n")
+		file = io.openlocal(MUSIC)
+		if file then
+			local num = file:read("*n")
 			if num == 1 then
 				COM_BufInsertText(consoleplayer, "hyper_music hypermania")
 			elseif num == 2 then
@@ -35,9 +40,21 @@ HK.addHook("ThinkFrame", function()
 			else
 				COM_BufInsertText(consoleplayer, "hyper_music off")
 			end
-			file2:close()
+			file:close()
 		else
 			COM_BufInsertText(consoleplayer, "hyper_music hypermania")
+		end
+		file = io.openlocal(CMUSIC)
+		if file then
+			local num = file:read("*n")
+			if num == 1 then
+				COM_BufInsertText(consoleplayer, "hyper_cmusic on")
+			else
+				COM_BufInsertText(consoleplayer, "hyper_cmusic off")
+			end
+			file:close()
+		else
+			COM_BufInsertText(consoleplayer, "hyper_cmusic on")
 		end
 	end
 end)
@@ -83,7 +100,7 @@ local function HYMusic(p, a)
 					file:write(p.hypertrack)
 					file:close()
 				end
-			elseif a == "on" or a == "1" or a == "true" or a == "yes" or a == "hm" or a == "hypermania" then
+			elseif a == "on" or a == "true" or a == "1" or a == "yes" or a == "hm" or a == "hypermania" then
 				p.hypertrack =  1
 				CPrint("Switched to HyperMania's track.")
 				if io and p == consoleplayer then
@@ -110,6 +127,36 @@ end
 
 COM_AddCommand("hyper_music", HYMusic)
 
+local function HYCMusic(p, a)
+	if valid(p) then
+		if a then
+			if a == "off" or a == "false" or a == "0" or a == "no" then
+				p.hyperctracks =  0
+				CPrint("Custom character music disabled.")
+				if io and p == consoleplayer then
+					local file = io.openlocal(CMUSIC, "w+")
+					file:write(p.hyperctracks)
+					file:close()
+				end
+			elseif a == "on" or a == "true" or a == "1" or a == "yes" then
+				p.hyperctracks =  1
+				CPrint("Custom character music enabled.")
+				if io and p == consoleplayer then
+					local file = io.openlocal(CMUSIC, "w+")
+					file:write(p.hyperctracks)
+					file:close()
+				end
+			end
+		else
+			CPrint("Toggles custom character Hyper tracks (if available).")
+		end
+	else
+		CPrint("You aren't in a stage, fuckwit.")
+	end
+end
+
+COM_AddCommand("hyper_custommusic", HYCMusic)
+
 local function is_in(t, d)
     local exists = false
     for _, v in ipairs(t) do
@@ -123,20 +170,22 @@ end
 
 local tracks = {'OHYPER', '_HYPER'}
 FN.PlayHyperTrack = function(p)
-	if not p.hypertrack then
-		if is_in(tracks, S_MusicName(p):upper()) then
-			P_RestoreMusic(p)
+	local CMus = CM[skin(p)]
+	if CMus then
+		if not p.hypertrack then
+			if strcmp(S_MusicName(p), CMus) then
+				P_RestoreMusic(p)
+			end
+			return
 		end
-		return
-	end
-	S_ChangeMusic(p.hypertrack == 2 and "OHYPER" or "_HYPER", true, p)
-end
-FN.PlayMetalTrack = function(p)
-	if not p.hypertrack then
-		if S_MusicName(p):upper() == "_GSSZB" then
-			P_RestoreMusic(p)
+		S_ChangeMusic(CMus, true, p)
+	else
+		if not p.hypertrack then
+			if is_in(tracks, S_MusicName(p):upper()) then
+				P_RestoreMusic(p)
+			end
+			return
 		end
-		return
+		S_ChangeMusic(p.hypertrack == 2 and "OHYPER" or "_HYPER", true, p)
 	end
-	S_ChangeMusic("_GSSZB", true, p)
 end

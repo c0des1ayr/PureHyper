@@ -13,7 +13,6 @@ local playerValid = FN.playerValid
 local superCheck = FN.superCheck
 local skin = FN.skin
 local PlayHyperTrack = FN.PlayHyperTrack
-local PlayMetalTrack = FN.PlayMetalTrack
 local hyperallowed = CV.hyperenabled
 local ringsrequired = CV.hyperringreq
 
@@ -62,7 +61,7 @@ HK.addHook("PlayerThink", function(p)
 	end
 	--if you hypa and yo fren a bot they get spedshul effects without actually going super
 	do
-		local sp = players[0]
+		local sp = p.botleader
 		if p.bot and playerValid(sp) and superCheck(sp) == 2 then
 			p.rings = sp.rings
 			if (sp.mo.state >= S_PLAY_HYPERTRNS_1
@@ -93,12 +92,8 @@ HK.addHook("PlayerThink", function(p)
 			--Rock that funky music, dawg!
 			if not (p.powers[pw_extralife]) and not (NM[skin(p)] == true or p.hassupermusic == true or p.autoexitmusic)
 			and not p.bot then
-				if skin(p) == "metalsonic" then --Metal gets a little something extra...
-					PlayMetalTrack(p)
-				else
-					if not p.rafxtra and not p.rafxtrb and not p.milnekick then
-						PlayHyperTrack(p) end
-				end
+				if not p.rafxtra and not p.rafxtrb and not p.milnekick then
+					PlayHyperTrack(p) end --Metal gets a little something extra...
 			end
 			if p.mo.state == S_PLAY_SUPER_TRANS1 then
 				p.mo.state = S_PLAY_HYPERTRNS_1
@@ -275,7 +270,7 @@ HK.addHook("MobjThinker", function(mo)
 	P_SetOrigin(mo, mo.source.x, mo.source.y, mo.source.z)
     mo.lifetime = $+1
 end, MT_METSONAURA)
-
+--[[
 local function MobjKiller(target, _, source)
     if source
     and source.player
@@ -287,4 +282,5 @@ local function MobjKiller(target, _, source)
     end
 end
 
---HK.addHook("MobjDeath", MobjKiller)
+HK.addHook("MobjDeath", MobjKiller)
+--]]
